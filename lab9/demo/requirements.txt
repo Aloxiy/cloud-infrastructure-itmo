@@ -1,0 +1,3 @@
+moto[ec2,budgets]==5.2.7
+boto3==1.45.8
+botocore==1.45.8
