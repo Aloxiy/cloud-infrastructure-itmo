@@ -1,0 +1,4 @@
+flowchart LR
+    W["WAF · L7 HTTP(S)"] --> N["NACL · подсеть L3/L4"]
+    N --> S["Security Group · ENI L3/L4"]
+    S --> A["Приложение · web и API"]
