@@ -1,0 +1,48 @@
+flowchart LR
+    customer["Браузер покупателя"] --> igw["IGW"]
+    bank["Платёжный webhook"] --> igw
+    manager["Менеджер через VPN"] --> internal
+    subgraph vpc["VPC 10.250.0.0/16"]
+      subgraph public["Public A/B/C"]
+        alb["ALB · host/path"]
+        natA["NAT-A"]
+        natB["NAT-B"]
+        natC["NAT-C"]
+      end
+      subgraph private["Private A/B/C"]
+        web["Web ×3"]
+        gateway["API Gateway ×3"]
+        orders["Orders ×3"]
+        payment["Payments ×3"]
+        internal["Internal ALB"]
+        ops["Admin / Backoffice"]
+      end
+      subgraph data["Data A/B/C"]
+        pgA["PG-A · writer"]
+        pgB["PG-B · sync standby"]
+        pgC["PG-C · async replica"]
+        kafka["Kafka · 3 AZ"]
+        ep["S3 endpoint"]
+      end
+      alb -->|30| web
+      alb -->|20/21| gateway
+      alb -->|10| payment
+      gateway --> orders
+      gateway --> payment
+      internal --> ops
+      orders -->|5432 writer| pgA
+      payment -->|payment status| orders
+      orders --> kafka
+      pgA -->|sync| pgB
+      pgA -->|async| pgC
+      pgA -. backups .-> ep
+      payment -. egress via own AZ .-> natA
+      payment -. egress via own AZ .-> natB
+      payment -. egress via own AZ .-> natC
+    end
+    igw --> alb
+    natA --> igw
+    natB --> igw
+    natC --> igw
+    ep --> s3["S3 backups"]
+    igw --> ext["API платёжного провайдера"]
