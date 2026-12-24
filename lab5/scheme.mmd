@@ -1,0 +1,36 @@
+flowchart TB
+  client["Покупатель"] -->|"статические файлы"| cdn["CloudFront"]
+  cdn -->|"OAC · HTTPS"| assets[("S3 · tm-assets")]
+  client -->|"HTTPS · запросы сайта/API"| alb
+  subgraph VPC["us-east-1 · VPC 10.250.0.0/16"]
+    alb["Public ALB · 3 AZ"]
+    subgraph app["Private · три AZ"]
+      web["Web × 3 · gp3 20 GiB"]
+      api["API × 3 · gp3 30 GiB"]
+      media["Media"]
+      worker["Обработчики импорта"]
+    end
+    alb --> web
+    alb --> api
+    api --> media
+    api --> worker
+    efs[("Regional EFS · 50 GB · mount target в каждой AZ")]
+    worker -->|"NFSv4.1 / TLS"| efs
+    subgraph pg["Data · PostgreSQL"]
+      p1["AZ-1 · primary<br/>gp3 30 + io2 100 GiB"]
+      p2["AZ-2 · sync standby<br/>gp3 30 + io2 100 GiB"]
+      p3["AZ-3 · async read replica<br/>gp3 30 + io2 100 GiB"]
+      p1 -->|"WAL sync"| p2
+      p1 -->|"WAL async"| p3
+    end
+    api -->|"PostgreSQL / TLS"| p1
+    ep["S3 Gateway Endpoint"]
+    media --> ep
+    p1 -->|"base backup и WAL"| ep
+  end
+  ep --> assets
+  ep --> backup[("S3 · tm-backup · Standard")]
+  backup -->|"только архивные копии 30/90/365 дней"| archive["IA → Glacier Flexible → Deep Archive"]
+  p1 -.->|"согласованный снимок"| snap["EBS snapshots · регион"]
+  snap -.-> restore["Новый том в выбранной AZ"]
+  backup -.->|"CRR"| west["S3 · us-west-2"]
