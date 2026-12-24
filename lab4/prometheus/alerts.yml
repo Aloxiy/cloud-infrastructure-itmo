@@ -1,0 +1,24 @@
+groups:
+  - name: kafka
+    rules:
+      - alert: DeliveryLagHigh
+        expr: sum(kafka_consumergroup_lag{topic="order-created",consumergroup="delivery-workers"}) > 5
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Заказы ждут подготовки к доставке"
+      - alert: KafkaBrokerUnavailable
+        expr: (kafka_brokers < 1) or (up{job="kafka"} == 0)
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Нет доступного брокера или экспортера"
+      - alert: KafkaPartitionWithoutLeader
+        expr: kafka_topic_partition_leader{topic="order-created"} < 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Партиция не имеет лидера"
