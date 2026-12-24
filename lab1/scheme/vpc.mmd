@@ -1,0 +1,55 @@
+flowchart TB
+    buyer["Покупатели / платёжная система"] --> igw["Internet Gateway"]
+    emp["Менеджеры · VPN 10.67.0.0/24"] --> entry["Приватная связность"]
+    office["Офис 10.10.0.0/16"] --> dx["Direct Connect"]
+    office -. резерв .-> vpn["Site-to-Site VPN"]
+    dx --> entry
+    vpn --> entry
+    subgraph VPC["VPC 10.250.0.0/16 · us-east-1"]
+        ALB["Public ALB · public A/B/C"]
+        intALB["Internal ALB · private A/B/C"]
+        subgraph A["AZ A"]
+            a1["public 10.250.0.0/20 · NAT-A + EIP"]
+            a2["private 10.250.16.0/20 · Web/API/Admin"]
+            a3["data 10.250.32.0/20 · PG primary"]
+            a2 -. исходящий .-> a1
+            a3 -. исходящий .-> a1
+        end
+        subgraph B["AZ B"]
+            b1["public 10.250.48.0/20 · NAT-B + EIP"]
+            b2["private 10.250.64.0/20 · Web/API/Admin"]
+            b3["data 10.250.80.0/20 · PG sync standby"]
+            b2 -. исходящий .-> b1
+            b3 -. исходящий .-> b1
+        end
+        subgraph C["AZ C"]
+            c1["public 10.250.96.0/20 · NAT-C + EIP"]
+            c2["private 10.250.112.0/20 · Web/API/Admin"]
+            c3["data 10.250.128.0/20 · PG async replica"]
+            c2 -. исходящий .-> c1
+            c3 -. исходящий .-> c1
+        end
+        writer["Логический адрес PG writer"]
+        ALB --> a2
+        ALB --> b2
+        ALB --> c2
+        intALB --> a2
+        intALB --> b2
+        intALB --> c2
+        a2 --> writer
+        b2 --> writer
+        c2 --> writer
+        writer --> a3
+        a3 -->|sync WAL| b3
+        a3 -->|async WAL| c3
+        endpoint["S3 gateway endpoint"]
+        a3 -.-> endpoint
+        b3 -.-> endpoint
+        c3 -.-> endpoint
+    end
+    igw --> ALB
+    a1 --> igw
+    b1 --> igw
+    c1 --> igw
+    entry --> intALB
+    endpoint --> s3["S3 · копии"]
