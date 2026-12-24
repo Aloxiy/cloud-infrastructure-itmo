@@ -1,0 +1,117 @@
+{
+  "mode": "local Moto mock_aws; no cloud calls or charges",
+  "timestamp_utc": "2026-12-24T20:36:33.707827+00:00",
+  "moto": "5.2.7",
+  "boto3": "1.45.8",
+  "region": "us-east-1",
+  "account": "123456789012",
+  "instances_before": [
+    {
+      "id": "i-9cf79c6ae6001d392",
+      "state": "running",
+      "type": "t3.micro",
+      "tags": {
+        "Name": "technomarket-finops-demo",
+        "env": "test",
+        "project": "technomarket",
+        "team": "platform",
+        "cost_center": "education"
+      }
+    },
+    {
+      "id": "i-c722fbd23134208de",
+      "state": "running",
+      "type": "t3.micro",
+      "tags": {}
+    }
+  ],
+  "missing_tags": [
+    {
+      "id": "i-c722fbd23134208de",
+      "missing": [
+        "cost_center",
+        "env",
+        "project",
+        "team"
+      ]
+    }
+  ],
+  "volumes_before": [
+    {
+      "id": "vol-b1dbe699fddece2e0",
+      "state": "in-use",
+      "instance_ids": [
+        "i-9cf79c6ae6001d392"
+      ],
+      "tags": {
+        "Name": "technomarket-finops-demo",
+        "env": "test",
+        "project": "technomarket",
+        "team": "platform",
+        "cost_center": "education"
+      }
+    },
+    {
+      "id": "vol-1e436ded9e9dd4316",
+      "state": "in-use",
+      "instance_ids": [
+        "i-c722fbd23134208de"
+      ],
+      "tags": {}
+    }
+  ],
+  "budget": {
+    "name": "technomarket-lab9",
+    "limit": {
+      "Amount": "1.00",
+      "Unit": "USD"
+    },
+    "time_unit": "MONTHLY",
+    "notifications": [
+      {
+        "type": "ACTUAL",
+        "threshold": 50.0,
+        "requested_subscriber": "lab9@example.invalid",
+        "subscriber_verified": false
+      },
+      {
+        "type": "ACTUAL",
+        "threshold": 90.0,
+        "requested_subscriber": "lab9@example.invalid",
+        "subscriber_verified": false
+      },
+      {
+        "type": "ACTUAL",
+        "threshold": 100.0,
+        "requested_subscriber": "lab9@example.invalid",
+        "subscriber_verified": false
+      },
+      {
+        "type": "FORECASTED",
+        "threshold": 100.0,
+        "requested_subscriber": "lab9@example.invalid",
+        "subscriber_verified": false
+      }
+    ]
+  },
+  "subscriber_readback": "NOT_IMPLEMENTED in Moto 5.2.7",
+  "instances_after": [
+    {
+      "id": "i-9cf79c6ae6001d392",
+      "state": "terminated"
+    },
+    {
+      "id": "i-c722fbd23134208de",
+      "state": "terminated"
+    }
+  ],
+  "manual_volume_cleanup": [],
+  "volumes_after": [],
+  "budget_deleted": true,
+  "limitations": [
+    "Moto emulates API data and lifecycle; no actual EC2 or billing account.",
+    "No spending metering, threshold evaluation or e-mail delivery was tested.",
+    "IDs and timestamps below are generated during this local run."
+  ],
+  "status": "PASS"
+}
