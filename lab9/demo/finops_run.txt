@@ -1,0 +1,11 @@
+PASS: Created exactly two mock instances.
+PASS: All four required tags match the project policy.
+PASS: Untagged mock instance is detected by the audit.
+PASS: Demo EBS volume carries required tags as well.
+PASS: Monthly mock budget limit equals USD 1.00.
+PASS: All 50/90/100% ACTUAL and 100% FORECASTED notifications are configured.
+LIMITATION: subscriber readback is not implemented; no email delivery tested.
+PASS: Both mock instances are terminated.
+PASS: No live mock EBS volumes remain.
+PASS: Mock budget deleted.
+PASS: all checks completed; results.json written.
