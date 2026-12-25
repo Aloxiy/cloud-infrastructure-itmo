@@ -1,0 +1,24 @@
+groups:
+  - name: elasticsearch
+    rules:
+      - alert: ElasticsearchClusterRed
+        expr: elasticsearch_cluster_health_status{color="red"} == 1
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "У кластера есть недоступный primary shard"
+      - alert: ElasticsearchHeapHigh
+        expr: 100 * elasticsearch_jvm_memory_used_bytes{area="heap"} / elasticsearch_jvm_memory_max_bytes{area="heap"} > 80
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Высокая занятость JVM heap"
+      - alert: ElasticsearchDiskLow
+        expr: elasticsearch_filesystem_data_available_bytes < 1073741824
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "На диске Elasticsearch осталось менее 1 GiB"
