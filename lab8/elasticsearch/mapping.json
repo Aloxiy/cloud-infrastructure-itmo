@@ -1,0 +1,20 @@
+{
+  "dynamic": "strict",
+  "properties": {
+    "timestamp": {
+      "type": "date"
+    },
+    "level": {
+      "type": "keyword"
+    },
+    "service": {
+      "type": "keyword"
+    },
+    "message": {
+      "type": "text"
+    },
+    "trace_id": {
+      "type": "keyword"
+    }
+  }
+}
