@@ -1,0 +1,111 @@
+name: technomarket-lab6
+
+x-db: &db
+  image: postgres:16-alpine
+  mem_limit: 512m
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U postgres -d technomarket"]
+    interval: 5s
+    timeout: 3s
+    retries: 20
+  environment:
+    PGDATA: /var/lib/postgresql/data
+    POSTGRES_DB: technomarket
+    POSTGRES_PASSWORD: lab6-admin-password
+
+x-exporter: &exporter
+  image: prometheuscommunity/postgres-exporter:v0.17.1
+  command: ["--extend.query-path=/etc/postgres_exporter/queries.yml"]
+  volumes:
+    - ./prometheus/queries.yml:/etc/postgres_exporter/queries.yml:ro
+  mem_limit: 96m
+  restart: unless-stopped
+
+services:
+  primary:
+    <<: *db
+    command: ["postgres", "-c", "wal_level=replica", "-c", "max_wal_senders=5", "-c", "wal_keep_size=128MB", "-c", "hot_standby=on", "-c", "listen_addresses=*"]
+    volumes:
+      - primary-data:/var/lib/postgresql/data
+      - ./postgres/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./postgres/primary-init.sh:/docker-entrypoint-initdb.d/02-replication.sh:ro
+    restart: "no"
+
+  standby:
+    <<: *db
+    environment:
+      PGDATA: /var/lib/postgresql/data
+      POSTGRES_DB: technomarket
+      REPLICATION_PASSWORD: lab6-replica-password
+    entrypoint: ["/bin/sh", "/standby.sh"]
+    volumes:
+      - standby-data:/var/lib/postgresql/data
+      - ./postgres/standby.sh:/standby.sh:ro
+    depends_on:
+      primary:
+        condition: service_healthy
+    restart: unless-stopped
+
+  app:
+    build: ./app
+    environment:
+      DB_NAME: technomarket
+      DB_USER: catalog_app
+      DB_PASSWORD: lab6-app-password
+      WRITE_DB_HOST: primary
+      READ_DB_HOST: standby
+    ports: ["127.0.0.1:8060:8000"]
+    depends_on:
+      primary:
+        condition: service_healthy
+      standby:
+        condition: service_healthy
+    mem_limit: 192m
+    restart: unless-stopped
+
+  exporter-primary:
+    <<: *exporter
+    environment:
+      DATA_SOURCE_NAME: postgresql://catalog_monitor:lab6-monitor-password@primary:5432/technomarket?sslmode=disable
+    depends_on:
+      primary:
+        condition: service_healthy
+
+  exporter-standby:
+    <<: *exporter
+    environment:
+      DATA_SOURCE_NAME: postgresql://catalog_monitor:lab6-monitor-password@standby:5432/technomarket?sslmode=disable
+    depends_on:
+      standby:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports: ["127.0.0.1:19096:9090"]
+    mem_limit: 256m
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports: ["127.0.0.1:13006:3000"]
+    mem_limit: 512m
+    restart: unless-stopped
+
+volumes:
+  primary-data:
+  standby-data:
+  prometheus-data:
+  grafana-data:
