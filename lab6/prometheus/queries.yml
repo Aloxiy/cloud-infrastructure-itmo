@@ -1,0 +1,25 @@
+lab6_replication:
+  query: |
+    SELECT pg_is_in_recovery()::int AS in_recovery,
+      CASE WHEN pg_is_in_recovery() THEN
+        COALESCE(pg_wal_lsn_diff(pg_last_wal_receive_lsn(), pg_last_wal_replay_lsn()), 0)
+      ELSE COALESCE((SELECT max(pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn))
+                     FROM pg_stat_replication), 0) END AS lag_bytes,
+      (SELECT count(*) FROM pg_stat_replication WHERE state = 'streaming') AS streaming_replicas
+  metrics:
+    - in_recovery:
+        usage: GAUGE
+        description: 1 for standby, 0 for primary
+    - lag_bytes:
+        usage: GAUGE
+        description: WAL bytes not replayed
+    - streaming_replicas:
+        usage: GAUGE
+        description: Streaming standby count
+
+lab6_catalog:
+  query: SELECT count(*) AS rows FROM products
+  metrics:
+    - rows:
+        usage: GAUGE
+        description: Rows in local catalog
