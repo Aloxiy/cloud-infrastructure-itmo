@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+rule_files: [alerts.yml]
+scrape_configs:
+  - job_name: n8n
+    static_configs:
+      - targets: ["n8n:5678"]
+  - job_name: sale-reports
+    static_configs:
+      - targets: ["reports:8000"]
