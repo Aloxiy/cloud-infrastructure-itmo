@@ -1,0 +1,50 @@
+{
+  "TM-WINTER-01": {
+    "title": "Headphone weekend",
+    "sku": "HP-TM-100",
+    "required": 40,
+    "on_hand": 75,
+    "reserved": 10,
+    "services": {
+      "catalog": {
+        "status": "up",
+        "p95_ms": 140,
+        "error_pct": 0.2
+      },
+      "orders": {
+        "status": "up",
+        "p95_ms": 180,
+        "error_pct": 0.4
+      },
+      "payments": {
+        "status": "up",
+        "p95_ms": 220,
+        "error_pct": 0.3
+      }
+    }
+  },
+  "TM-WINTER-02": {
+    "title": "Laptop weekend",
+    "sku": "NB-TM-500",
+    "required": 30,
+    "on_hand": 24,
+    "reserved": 8,
+    "services": {
+      "catalog": {
+        "status": "up",
+        "p95_ms": 150,
+        "error_pct": 0.3
+      },
+      "orders": {
+        "status": "up",
+        "p95_ms": 190,
+        "error_pct": 0.4
+      },
+      "payments": {
+        "status": "degraded",
+        "p95_ms": 820,
+        "error_pct": 4.7
+      }
+    }
+  }
+}
