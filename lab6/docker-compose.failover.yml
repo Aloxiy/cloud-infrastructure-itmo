@@ -1,0 +1,5 @@
+services:
+  app:
+    environment:
+      WRITE_DB_HOST: standby
+      READ_DB_HOST: standby
