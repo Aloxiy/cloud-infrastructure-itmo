@@ -1,0 +1,61 @@
+{
+  "realm": "technomarket",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "resetPasswordAllowed": false,
+  "clients": [
+    {
+      "clientId": "gitlab",
+      "name": "GitLab",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "__GITLAB_SECRET__",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "https://gitlab.tm-lab.test/users/auth/openid_connect/callback"
+      ],
+      "webOrigins": [
+        "https://gitlab.tm-lab.test"
+      ],
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "grafana",
+      "name": "Grafana",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "__GRAFANA_SECRET__",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "https://grafana.tm-lab.test/login/generic_oauth"
+      ],
+      "webOrigins": [
+        "https://grafana.tm-lab.test"
+      ],
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "lab-dev",
+      "firstName": "Lab",
+      "lastName": "Developer",
+      "email": "lab-dev@technomarket.test",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "__DEMO_PASSWORD__",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}
