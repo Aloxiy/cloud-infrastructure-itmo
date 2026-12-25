@@ -1,0 +1,33 @@
+stages:
+  - verify
+  - package
+
+syntax:
+  stage: verify
+  image: python:3.12-slim
+  tags: [dynamic-k8s]
+  script:
+    - python -m py_compile service/main.py
+    - sleep 25
+
+smoke:
+  stage: verify
+  image: technomarket/lab10-ci:1
+  tags: [dynamic-k8s]
+  variables:
+    OTEL_TRACES_SAMPLER: always_off
+  script:
+    - cd service
+    - python -c "from fastapi.testclient import TestClient; from main import app; c=TestClient(app); assert c.get('/health').status_code == 200; assert c.get('/api/catalog').status_code == 200; print('Orders API health and catalog OK')"
+    - sleep 25
+
+publish:
+  stage: package
+  image: docker:28.5.2-cli
+  tags: [static-docker]
+  script:
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" service
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker image inspect "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" --format '{{.Id}}'
+    - docker logout "$CI_REGISTRY"
