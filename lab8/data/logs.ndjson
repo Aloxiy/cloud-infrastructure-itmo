@@ -1,0 +1,45 @@
+{"timestamp":"2026-12-24T23:45:00.000Z","level":"INFO","service":"web","message":"Customer opened product page for SSD 1 TB","trace_id":"catalog-1001"}
+{"timestamp":"2026-12-24T23:45:15.000Z","level":"INFO","service":"catalog","message":"Product 427 loaded from PostgreSQL","trace_id":"catalog-1001"}
+{"timestamp":"2026-12-24T23:45:30.000Z","level":"INFO","service":"web","message":"Cart updated: USB-C cable, quantity 2","trace_id":"cart-1002"}
+{"timestamp":"2026-12-24T23:45:45.000Z","level":"INFO","service":"cart","message":"Cart stored in Redis","trace_id":"cart-1002"}
+{"timestamp":"2026-12-24T23:46:00.000Z","level":"INFO","service":"orders","message":"Order TM-3126 accepted","trace_id":"order-3126"}
+{"timestamp":"2026-12-24T23:46:15.000Z","level":"INFO","service":"payments","message":"Payment authorization requested for TM-3126","trace_id":"order-3126"}
+{"timestamp":"2026-12-24T23:46:30.000Z","level":"ERROR","service":"payments","message":"Payment gateway timeout while authorizing order TM-3126","trace_id":"order-3126"}
+{"timestamp":"2026-12-24T23:46:45.000Z","level":"WARN","service":"orders","message":"Payment retry scheduled for TM-3126","trace_id":"order-3126"}
+{"timestamp":"2026-12-24T23:47:00.000Z","level":"INFO","service":"payments","message":"Payment retry approved for TM-3126","trace_id":"order-3126"}
+{"timestamp":"2026-12-24T23:47:15.000Z","level":"INFO","service":"delivery","message":"Delivery task created for TM-3126","trace_id":"order-3126"}
+{"timestamp":"2026-12-24T23:47:30.000Z","level":"INFO","service":"notification","message":"Order confirmation email queued for TM-3126","trace_id":"order-3126"}
+{"timestamp":"2026-12-24T23:47:45.000Z","level":"WARN","service":"catalog","message":"Product cache miss for monitor 24 inch","trace_id":"catalog-1003"}
+{"timestamp":"2026-12-24T23:48:00.000Z","level":"INFO","service":"catalog","message":"Product 318 loaded from primary","trace_id":"catalog-1003"}
+{"timestamp":"2026-12-24T23:48:15.000Z","level":"ERROR","service":"search","message":"Search backend timeout while loading headphones","trace_id":"search-1004"}
+{"timestamp":"2026-12-24T23:48:30.000Z","level":"INFO","service":"web","message":"Search retry returned 8 products","trace_id":"search-1004"}
+{"timestamp":"2026-12-24T23:48:45.000Z","level":"WARN","service":"delivery","message":"Warehouse running low on gaming keyboard","trace_id":"delivery-1005"}
+{"timestamp":"2026-12-24T23:49:00.000Z","level":"ERROR","service":"delivery","message":"Delivery provider timeout for order TM-3127","trace_id":"order-3127"}
+{"timestamp":"2026-12-24T23:49:15.000Z","level":"WARN","service":"notification","message":"Email delivery postponed for order TM-3127","trace_id":"order-3127"}
+{"timestamp":"2026-12-24T23:49:30.000Z","level":"INFO","service":"orders","message":"Order TM-3128 created","trace_id":"order-3128"}
+{"timestamp":"2026-12-24T23:49:45.000Z","level":"INFO","service":"payments","message":"Payment captured for order TM-3128","trace_id":"order-3128"}
+{"timestamp":"2026-12-24T23:50:00.000Z","level":"INFO","service":"delivery","message":"Stock reserved for TM-3128","trace_id":"order-3128"}
+{"timestamp":"2026-12-24T23:50:15.000Z","level":"WARN","service":"postgresql","message":"Replica replay lag increased to 180 KiB","trace_id":"db-1006"}
+{"timestamp":"2026-12-24T23:50:30.000Z","level":"ERROR","service":"postgresql","message":"Database connection timeout from catalog","trace_id":"db-1006"}
+{"timestamp":"2026-12-24T23:50:45.000Z","level":"INFO","service":"catalog","message":"Catalog request succeeded after reconnect","trace_id":"db-1006"}
+{"timestamp":"2026-12-24T23:51:00.000Z","level":"INFO","service":"media","message":"Product image uploaded to object storage","trace_id":"media-1007"}
+{"timestamp":"2026-12-24T23:51:15.000Z","level":"ERROR","service":"media","message":"Failed to resize product image for monitor","trace_id":"media-1008"}
+{"timestamp":"2026-12-24T23:51:30.000Z","level":"WARN","service":"media","message":"Image resize retry queued","trace_id":"media-1008"}
+{"timestamp":"2026-12-24T23:51:45.000Z","level":"INFO","service":"web","message":"Checkout finished successfully","trace_id":"order-3129"}
+{"timestamp":"2026-12-24T23:52:00.000Z","level":"INFO","service":"orders","message":"Order TM-3129 published to Kafka","trace_id":"order-3129"}
+{"timestamp":"2026-12-24T23:52:15.000Z","level":"WARN","service":"orders","message":"Kafka delivery confirmation delayed","trace_id":"order-3130"}
+{"timestamp":"2026-12-24T23:52:30.000Z","level":"ERROR","service":"payments","message":"Payment gateway timeout while confirming order TM-3130","trace_id":"order-3130"}
+{"timestamp":"2026-12-24T23:52:45.000Z","level":"WARN","service":"notification","message":"Notification deferred until payment confirmation","trace_id":"order-3130"}
+{"timestamp":"2026-12-24T23:53:00.000Z","level":"INFO","service":"admin","message":"Administrator updated price of SSD 2 TB","trace_id":"admin-1009"}
+{"timestamp":"2026-12-24T23:53:15.000Z","level":"INFO","service":"catalog","message":"Redis cache invalidated for SSD 2 TB","trace_id":"admin-1009"}
+{"timestamp":"2026-12-24T23:53:30.000Z","level":"ERROR","service":"search","message":"Index refresh failed for newly updated SSD price","trace_id":"admin-1009"}
+{"timestamp":"2026-12-24T23:53:45.000Z","level":"INFO","service":"search","message":"Index refresh recovered","trace_id":"admin-1009"}
+{"timestamp":"2026-12-24T23:54:00.000Z","level":"INFO","service":"web","message":"Customer opened product page for keyboard","trace_id":"catalog-1010"}
+{"timestamp":"2026-12-24T23:54:15.000Z","level":"WARN","service":"catalog","message":"Stock close to limit for keyboard","trace_id":"catalog-1010"}
+{"timestamp":"2026-12-24T23:54:30.000Z","level":"INFO","service":"orders","message":"Order TM-3131 accepted","trace_id":"order-3131"}
+{"timestamp":"2026-12-24T23:54:45.000Z","level":"INFO","service":"payments","message":"Payment captured for TM-3131","trace_id":"order-3131"}
+{"timestamp":"2026-12-24T23:55:00.000Z","level":"ERROR","service":"delivery","message":"Delivery service timeout for TM-3131","trace_id":"order-3131"}
+{"timestamp":"2026-12-24T23:55:15.000Z","level":"WARN","service":"delivery","message":"Delivery retry scheduled for TM-3131","trace_id":"order-3131"}
+{"timestamp":"2026-12-24T23:55:30.000Z","level":"INFO","service":"notification","message":"Delivery update queued","trace_id":"order-3131"}
+{"timestamp":"2026-12-24T23:55:45.000Z","level":"INFO","service":"web","message":"Customer opened cart before checkout","trace_id":"cart-1011"}
+{"timestamp":"2026-12-24T23:56:00.000Z","level":"INFO","service":"orders","message":"Order TM-3132 accepted after index rotation","trace_id":"order-3132"}
