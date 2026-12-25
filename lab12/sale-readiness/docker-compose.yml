@@ -1,0 +1,84 @@
+name: technomarket-lab12
+services:
+  n8n:
+    image: n8nio/n8n:3.5.6
+    ports: ["127.0.0.1:5678:5678"]
+    environment:
+      N8N_HOST: localhost
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678/
+      N8N_EDITOR_BASE_URL: http://localhost:5678/
+      N8N_SECURE_COOKIE: "false"
+      N8N_METRICS: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: all
+      EXECUTIONS_DATA_SAVE_ON_ERROR: all
+      GENERIC_TIMEZONE: Europe/Moscow
+      NODE_OPTIONS: --max-old-space-size=512
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./workflow.json:/work/workflow.json:ro
+      - ./ollama-credential.json:/work/ollama-credential.json:ro
+    depends_on: [ollama, mcp-stock, mcp-health, reports]
+
+  ollama:
+    image: ollama/ollama@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_CONTEXT_LENGTH: "4096"
+      OLLAMA_KEEP_ALIVE: 3m
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - models:/root/.ollama
+
+  mcp-stock:
+    image: technomarket-lab12-tools:local
+    build: ./tools
+    command: ["python", "mcp_server.py", "stock"]
+    volumes:
+      - ./data/sales.json:/data/sales.json:ro
+
+  mcp-health:
+    image: technomarket-lab12-tools:local
+    command: ["python", "mcp_server.py", "health"]
+    volumes:
+      - ./data/sales.json:/data/sales.json:ro
+
+  reports:
+    image: technomarket-lab12-tools:local
+    command: ["python", "reports.py"]
+    ports: ["127.0.0.1:18012:8000"]
+    volumes:
+      - ./runtime/reports:/reports
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports: ["127.0.0.1:19012:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports: ["127.0.0.1:13012:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/sale-readiness.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+
+volumes:
+  n8n-data:
+  models:
+  prometheus-data:
+  grafana-data:
