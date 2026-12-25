@@ -1,0 +1,50 @@
+{
+  "campaign_id": "TM-WINTER-02",
+  "decision": "hold",
+  "expected": "hold",
+  "model_status": "review",
+  "model_output": "REVIEW\n\nThe campaign \"Laptop weekend\" has insufficient sellable inventory (16 units) to meet the required 30 units. The service health is degraded, with payments service having a 4.7% error rate, indicating potential issues with payment processing.",
+  "tool_evidence": {
+    "get_campaign": {
+      "campaign_id": "TM-WINTER-02",
+      "title": "Laptop weekend",
+      "sku": "NB-TM-500",
+      "required_units": 30
+    },
+    "get_stock": {
+      "campaign_id": "TM-WINTER-02",
+      "on_hand": 24,
+      "reserved": 8,
+      "sellable_units": 16,
+      "required_units": 30,
+      "stock_ok": false
+    },
+    "get_service_health": {
+      "campaign_id": "TM-WINTER-02",
+      "services": {
+        "catalog": {
+          "status": "up",
+          "p95_ms": 150,
+          "error_pct": 0.3
+        },
+        "orders": {
+          "status": "up",
+          "p95_ms": 190,
+          "error_pct": 0.4
+        },
+        "payments": {
+          "status": "degraded",
+          "p95_ms": 820,
+          "error_pct": 4.7
+        }
+      },
+      "services_ok": false,
+      "max_p95_ms": 400,
+      "max_error_pct": 1
+    }
+  },
+  "duration_seconds": 11.953,
+  "execution_id": "8",
+  "source": "synthetic campaign snapshot",
+  "action": "recommendation only"
+}
