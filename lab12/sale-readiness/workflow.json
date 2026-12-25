@@ -1,0 +1,367 @@
+{
+  "id": "TM12SaleReadiness",
+  "name": "Technomarket - Sale readiness",
+  "nodes": [
+    {
+      "id": "c1250000-0000-4000-8000-000000000001",
+      "name": "Sale request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sale-readiness",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "c1250000-0000-4000-8000-000000000100"
+    },
+    {
+      "id": "c1250000-0000-4000-8000-000000000002",
+      "name": "Validate request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const body=$json.body ?? $json; const id=body.campaign_id; if(!['TM-WINTER-01','TM-WINTER-02'].includes(id)) throw new Error('Unknown campaign ID'); return [{json:{campaign_id:id,started:Date.now()}}];"
+      }
+    },
+    {
+      "id": "c1250000-0000-4000-8000-000000000003",
+      "name": "Readiness agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1130,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Verified recommendation: ' + (($json.evidence.get_stock.stock_ok && $json.evidence.get_service_health.services_ok) ? 'READY' : 'HOLD') + '. Start with exactly that recommendation. Explain the inventory numbers and any service problems in one or two sentences. Evidence: ' + JSON.stringify($json.evidence) + ' /no_think' }}",
+        "options": {
+          "systemMessage": "You explain a verified sale readiness recommendation for staff. The workflow obtains three MCP results, and computes the readiness rule from their flags. Use only these observations. Begin with the provided recommendation, never list alternative labels. Explain sellable versus required inventory and any unhealthy service, using the supplied numbers. If evidence is missing, use the attached MCP tools to check it or respond REVIEW. Do not start a sale. /no_think",
+          "maxIterations": 7,
+          "returnIntermediateSteps": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c1250000-0000-4000-8000-000000000004",
+      "name": "Qwen local",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        270
+      ],
+      "parameters": {
+        "model": "qwen3:1.7b",
+        "options": {
+          "temperature": 0,
+          "think": false,
+          "numPredict": 100,
+          "numThread": 2,
+          "numCtx": 4096
+        }
+      },
+      "credentials": {
+        "ollamaApi": {
+          "id": "TM12OllamaLocal001",
+          "name": "Local Ollama"
+        }
+      }
+    },
+    {
+      "id": "c1250000-0000-4000-8000-000000000005",
+      "name": "Inventory MCP",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        270
+      ],
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "http://mcp-stock:8000/mcp",
+        "authentication": "none",
+        "options": {},
+        "include": "selected",
+        "includeTools": [
+          "get_campaign",
+          "get_stock"
+        ]
+      }
+    },
+    {
+      "id": "c1250000-0000-4000-8000-000000000006",
+      "name": "Service health MCP",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        1420,
+        270
+      ],
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "http://mcp-health:8000/mcp",
+        "authentication": "none",
+        "options": {},
+        "include": "selected",
+        "includeTools": [
+          "get_service_health"
+        ]
+      }
+    },
+    {
+      "id": "c1250000-0000-4000-8000-000000000007",
+      "name": "Prepare report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const req=$('Validate request').first().json; const evidence=$('Collect evidence').first().json.evidence; return [{json:{campaign_id:req.campaign_id,execution_id:$execution.id,model_output:$json.output ?? $json.error ?? '',steps:$json.intermediateSteps ?? [],tool_results:evidence,duration_seconds:(Date.now()-req.started)/1000}}];"
+      }
+    },
+    {
+      "id": "c1250000-0000-4000-8000-000000000008",
+      "name": "Save recommendation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1710,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://reports:8000/reports",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "c1250000-0000-4000-8000-000000000009",
+      "name": "Get campaign",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "http://mcp-stock:8000/mcp",
+        "authentication": "none",
+        "options": {},
+        "tool": {
+          "__rl": true,
+          "mode": "list",
+          "value": "get_campaign"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ { campaign_id: $('Validate request').first().json.campaign_id } }}"
+      }
+    },
+    {
+      "id": "c1250000-0000-4000-8000-000000000010",
+      "name": "Get inventory",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "http://mcp-stock:8000/mcp",
+        "authentication": "none",
+        "options": {},
+        "tool": {
+          "__rl": true,
+          "mode": "list",
+          "value": "get_stock"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ { campaign_id: $('Validate request').first().json.campaign_id } }}"
+      }
+    },
+    {
+      "id": "c1250000-0000-4000-8000-000000000011",
+      "name": "Get service health",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "http://mcp-health:8000/mcp",
+        "authentication": "none",
+        "options": {},
+        "tool": {
+          "__rl": true,
+          "mode": "list",
+          "value": "get_service_health"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ { campaign_id: $('Validate request').first().json.campaign_id } }}"
+      }
+    },
+    {
+      "id": "c1250000-0000-4000-8000-000000000012",
+      "name": "Collect evidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        -150
+      ],
+      "parameters": {
+        "jsCode": "function unpack(x){let d=x.structuredContent ?? x.content?.[0]?.text ?? x; if(typeof d==='string') d=JSON.parse(d); return d;} const evidence={get_campaign:unpack($('Get campaign').first().json),get_stock:unpack($('Get inventory').first().json),get_service_health:unpack($('Get service health').first().json)}; const cid=$('Validate request').first().json.campaign_id; for(const r of Object.values(evidence)) if(r.campaign_id!==cid) throw new Error('Missing or mismatched MCP observation'); return [{json:{evidence}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Sale request": {
+      "main": [
+        [
+          {
+            "node": "Validate request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate request": {
+      "main": [
+        [
+          {
+            "node": "Get campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Readiness agent": {
+      "main": [
+        [
+          {
+            "node": "Prepare report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare report": {
+      "main": [
+        [
+          {
+            "node": "Save recommendation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qwen local": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Readiness agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inventory MCP": {
+      "ai_tool": [
+        [
+          {
+            "node": "Readiness agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Service health MCP": {
+      "ai_tool": [
+        [
+          {
+            "node": "Readiness agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get campaign": {
+      "main": [
+        [
+          {
+            "node": "Get inventory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get inventory": {
+      "main": [
+        [
+          {
+            "node": "Get service health",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get service health": {
+      "main": [
+        [
+          {
+            "node": "Collect evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect evidence": {
+      "main": [
+        [
+          {
+            "node": "Readiness agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow",
+    "executionTimeout": 600
+  },
+  "active": false
+}
