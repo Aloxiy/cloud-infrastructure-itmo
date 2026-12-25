@@ -1,0 +1,24 @@
+groups:
+  - name: postgres
+    rules:
+      - alert: PostgresNodeUnavailable
+        expr: (pg_up == 0) or (up{job="postgres"} == 0)
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Узел PostgreSQL или exporter недоступен"
+      - alert: PostgresReplicaLagHigh
+        expr: max(lab6_replication_lag_bytes) > 16384
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Реплика отстаёт более чем на 16 KiB WAL"
+      - alert: PostgresPrimaryCountNotOne
+        expr: (sum((lab6_replication_in_recovery == bool 0) * on(instance,job,node) pg_up) or vector(0)) != 1
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Нет primary или одновременно доступны несколько primary"
