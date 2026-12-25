@@ -1,0 +1,66 @@
+{
+  "fulltext": {
+    "query": {
+      "match": {
+        "message": {
+          "query": "payment timeout",
+          "operator": "and"
+        }
+      }
+    },
+    "sort": [
+      {
+        "timestamp": "asc"
+      }
+    ]
+  },
+  "errors": {
+    "query": {
+      "bool": {
+        "filter": [
+          {
+            "term": {
+              "level": "ERROR"
+            }
+          },
+          {
+            "range": {
+              "timestamp": {
+                "gte": "2026-12-24T23:45:00Z",
+                "lt": "2026-12-24T23:51:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "sort": [
+      {
+        "timestamp": "asc"
+      }
+    ]
+  },
+  "trace": {
+    "query": {
+      "term": {
+        "trace_id": "order-3126"
+      }
+    },
+    "sort": [
+      {
+        "timestamp": "asc"
+      }
+    ]
+  },
+  "levels": {
+    "size": 0,
+    "aggs": {
+      "by_level": {
+        "terms": {
+          "field": "level",
+          "size": 10
+        }
+      }
+    }
+  }
+}
