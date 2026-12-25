@@ -1,0 +1,14 @@
+concurrent = 1
+check_interval = 2
+
+[[runners]]
+  name = "technomarket-static"
+  url = "https://gitlab.tm-lab.test"
+  token = "__TOKEN__"
+  executor = "docker"
+  tls-ca-file = "/etc/gitlab-runner/certs/ca.crt"
+  [runners.docker]
+    image = "docker:28.5.2-cli"
+    network_mode = "technomarket-lab10-edge"
+    volumes = ["/var/run/docker.sock:/var/run/docker.sock", "/cache"]
+    privileged = false
