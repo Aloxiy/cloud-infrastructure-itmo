@@ -1,0 +1,15 @@
+groups:
+  - name: sale-readiness
+    rules:
+      - alert: SaleCheckNeedsAttention
+        expr: sum(increase(sale_checks_total{decision=~"hold|review"}[5m])) > 0
+        for: 15s
+        labels: {severity: warning}
+      - alert: SaleCheckSlow
+        expr: sale_last_duration_seconds > 120
+        for: 30s
+        labels: {severity: warning}
+      - alert: SaleWorkflowUnavailable
+        expr: up{job=~"n8n|sale-reports"} == 0
+        for: 15s
+        labels: {severity: critical}
